@@ -1,0 +1,105 @@
+<html>
+<head>
+<title>Business Billing System</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5; }
+  header { background:#4CAF50; color:white; padding:15px; text-align:center; }
+  nav { display:flex; justify-content:center; background:#333; flex-wrap:wrap; }
+  nav a { color:white; padding:12px 20px; text-decoration:none; text-align:center; }
+  nav a:hover { background:#575757; }
+  .container { padding:20px; max-width:900px; margin:20px auto; background:white; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+  table { width:100%; border-collapse:collapse; margin-top:15px; }
+  table, th, td { border:1px solid #ddd; }
+  th, td { padding:10px; text-align:left; }
+  input, button { padding:8px; margin:5px 0; width:100%; max-width:300px; box-sizing:border-box; }
+  button { cursor:pointer; background:#4CAF50; color:white; border:none; }
+  button:hover { background:#45a049; }
+  h2 { text-align:center; }
+  @media(max-width:600px){ nav { flex-direction:column; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Business Billing System</h1>
+</header>
+
+<nav>
+  <a href="#invoice">Create Invoice</a>
+  <a href="#payments">Track Payments</a>
+  <a href="#report">Generate Report</a>
+</nav>
+
+<div class="container" id="invoice">
+  <h2>Create Invoice</h2>
+  <input type="text" id="customer" placeholder="Customer Name">
+  <input type="text" id="item" placeholder="Item Description">
+  <input type="number" id="amount" placeholder="Amount">
+  <button onclick="addInvoice()">Add Invoice</button>
+
+  <table id="invoiceTable">
+    <thead><tr><th>Customer</th><th>Item</th><th>Amount</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="container" id="payments">
+  <h2>Track Payments</h2>
+  <input type="text" id="payCustomer" placeholder="Customer Name">
+  <input type="number" id="payAmount" placeholder="Amount Paid">
+  <button onclick="addPayment()">Add Payment</button>
+
+  <table id="paymentTable">
+    <thead><tr><th>Customer</th><th>Amount Paid</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="container" id="report">
+  <h2>Generate Report</h2>
+  <button onclick="generateReport()">Show Outstanding Amounts</button>
+  <div id="reportResult"></div>
+</div>
+
+<script>
+let invoices = [], payments = [];
+
+function addInvoice(){
+  const c=document.getElementById('customer').value.trim();
+  const i=document.getElementById('item').value.trim();
+  const a=parseFloat(document.getElementById('amount').value);
+  if(c && i && a>0){ invoices.push({customer:c,item:i,amount:a}); updateInvoiceTable(); document.getElementById('customer').value='';document.getElementById('item').value='';document.getElementById('amount').value=''; }
+  else alert('Enter valid invoice details.');
+}
+
+function updateInvoiceTable(){
+  const tbody=document.getElementById('invoiceTable').querySelector('tbody'); tbody.innerHTML='';
+  invoices.forEach(inv=>{ tbody.innerHTML+=`<tr><td>${inv.customer}</td><td>${inv.item}</td><td>₹${inv.amount.toFixed(2)}</td></tr>`; });
+}
+
+function addPayment(){
+  const c=document.getElementById('payCustomer').value.trim();
+  const a=parseFloat(document.getElementById('payAmount').value);
+  if(c && a>0){ payments.push({customer:c,amount:a}); updatePaymentTable(); document.getElementById('payCustomer').value=''; document.getElementById('payAmount').value=''; }
+  else alert('Enter valid payment details.');
+}
+
+function updatePaymentTable(){
+  const tbody=document.getElementById('paymentTable').querySelector('tbody'); tbody.innerHTML='';
+  payments.forEach(pay=>{ tbody.innerHTML+=`<tr><td>${pay.customer}</td><td>₹${pay.amount.toFixed(2)}</td></tr>`; });
+}
+
+function generateReport(){
+  let report='<h3>Outstanding Amounts</h3><ul>';
+  invoices.forEach(inv=>{
+    const paid=payments.filter(p=>p.customer===inv.customer).reduce((sum,p)=>sum+p.amount,0);
+    const due=inv.amount-paid;
+    if(due>0) report+=`<li>${inv.customer}: ₹${due.toFixed(2)} due</li>`;
+  });
+  report+='</ul>';
+  document.getElementById('reportResult').innerHTML=report || 'All payments are settled.';
+}
+</script>
+
+</body>
+</html>
